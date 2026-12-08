@@ -1,0 +1,13 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+logs/
+target/
+.user.yml
+airflow/airflow.cfg
+airflow/airflow.db*
+airflow/webserver_config.py
+airflow/standalone_admin_password.txt
+data_lake/*.tmp

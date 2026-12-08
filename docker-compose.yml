@@ -1,0 +1,58 @@
+version: "3.8"
+services:
+  dwh_postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: "${PGDATABASE:-bookstore_dwh}"
+      POSTGRES_USER: "${PGUSER:-lab_admin}"
+      POSTGRES_PASSWORD: "${PGPASSWORD:?Set PGPASSWORD in .env}"
+    ports:
+      - "${LAB_BIND:-127.0.0.1}:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    depends_on:
+      dwh_postgres:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/bookstore/airflow/dags
+      AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL: "15"
+      AIRFLOW__WEBSERVER__WORKERS: "1"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      PGHOST: dwh_postgres
+      PGDATABASE: "${PGDATABASE:-bookstore_dwh}"
+      PGUSER: "${PGUSER:-lab_admin}"
+      PGPASSWORD: "${PGPASSWORD:?Set PGPASSWORD in .env}"
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    ports:
+      - "${LAB_BIND:-127.0.0.1}:8080:8080"
+    volumes:
+      - airflow_home:/opt/airflow
+      - lake:/opt/bookstore/data_lake
+    command: standalone
+  metabase:
+    image: metabase/metabase:v0.58.44.x
+    depends_on:
+      dwh_postgres:
+        condition: service_healthy
+    environment:
+      MB_DB_FILE: /metabase-data/bookstore
+      MB_ANON_TRACKING_ENABLED: "false"
+    ports:
+      - "${LAB_BIND:-127.0.0.1}:3000:3000"
+    volumes:
+      - mbdata:/metabase-data
+volumes:
+  pgdata:
+  airflow_home:
+  lake:
+  mbdata:
