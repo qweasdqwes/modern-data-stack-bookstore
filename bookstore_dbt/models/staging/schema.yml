@@ -1,0 +1,50 @@
+version: 2
+models:
+- name: stg_authors
+  description: Один автор навчального каталогу.
+  columns:
+  - name: author_id
+    description: Ключ запису після очищення.
+    tests:
+    - not_null
+    - unique
+- name: stg_books
+  description: Одна книга з основним автором та каталожною ціною у гривнях.
+  columns:
+  - name: book_id
+    description: Ключ запису після очищення.
+    tests:
+    - not_null
+    - unique
+- name: stg_readers
+  description: Один читач.
+  columns:
+  - name: reader_id
+    description: Ключ запису після очищення.
+    tests:
+    - not_null
+    - unique
+- name: stg_purchases
+  description: Одна завершена покупка однієї назви книги; quantity враховує кілька примірників.
+  columns:
+  - name: purchase_id
+    description: Ключ запису після очищення.
+    tests:
+    - not_null
+    - unique
+- name: stg_website_clicks
+  description: Один зареєстрований перехід читача на сторінку книги.
+  columns:
+  - name: click_id
+    description: Ключ запису після очищення.
+    tests:
+    - not_null
+    - unique
+- name: stg_reviews
+  description: Один відгук про книгу з оцінкою 1–5 та необов’язковим коментарем.
+  columns:
+  - name: review_id
+    description: Ключ запису після очищення.
+    tests:
+    - not_null
+    - unique

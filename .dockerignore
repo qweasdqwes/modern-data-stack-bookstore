@@ -1,0 +1,8 @@
+.git
+.env
+.venv
+data_lake
+images
+**/__pycache__
+**/target
+**/logs

@@ -1,0 +1,108 @@
+version: 2
+models:
+- name: dim_authors
+  description: Один автор навчального каталогу.
+  columns:
+  - name: author_id
+    description: Унікальний ідентифікатор запису.
+    tests:
+    - not_null
+    - unique
+- name: dim_books
+  description: Одна книга з основним автором та каталожною ціною у гривнях.
+  columns:
+  - name: book_id
+    description: Унікальний ідентифікатор запису.
+    tests:
+    - not_null
+    - unique
+- name: dim_readers
+  description: Один читач.
+  columns:
+  - name: reader_id
+    description: Унікальний ідентифікатор запису.
+    tests:
+    - not_null
+    - unique
+- name: fct_purchases
+  description: Одна завершена покупка однієї назви книги; quantity враховує кілька примірників.
+  columns:
+  - name: purchase_id
+    description: Унікальний ідентифікатор запису.
+    tests:
+    - not_null
+    - unique
+  - name: reader_id
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_readers')
+        field: reader_id
+  - name: book_id
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_books')
+        field: book_id
+  - name: author_id
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_authors')
+        field: author_id
+  - name: total_amount
+    description: Кількість примірників × очищена ціна (грн).
+  - name: created_at
+    description: Дата й час завершеної навчальної покупки.
+- name: fct_website_clicks
+  description: Один зареєстрований перехід читача на сторінку книги.
+  columns:
+  - name: click_id
+    description: Унікальний ідентифікатор запису.
+    tests:
+    - not_null
+    - unique
+  - name: reader_id
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_readers')
+        field: reader_id
+  - name: book_id
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_books')
+        field: book_id
+  - name: author_id
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_authors')
+        field: author_id
+- name: fct_reviews
+  description: Один відгук про книгу з оцінкою 1–5 та необов’язковим коментарем.
+  columns:
+  - name: review_id
+    description: Унікальний ідентифікатор запису.
+    tests:
+    - not_null
+    - unique
+  - name: reader_id
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_readers')
+        field: reader_id
+  - name: book_id
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_books')
+        field: book_id
+  - name: author_id
+    tests:
+    - not_null
+    - relationships:
+        to: ref('dim_authors')
+        field: author_id

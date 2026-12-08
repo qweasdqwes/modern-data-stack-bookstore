@@ -1,0 +1,10 @@
+FROM apache/airflow:2.10.5-python3.11
+USER root
+RUN install -d -o airflow -g 0 /opt/bookstore /opt/bookstore/data_lake /opt/bookstore-venv
+USER airflow
+WORKDIR /opt/bookstore
+COPY --chown=airflow:0 requirements.txt .
+RUN python -m venv /opt/bookstore-venv && /opt/bookstore-venv/bin/pip install --no-cache-dir -r requirements.txt
+COPY --chown=airflow:0 data_generator.py .
+COPY --chown=airflow:0 bookstore_dbt bookstore_dbt
+COPY --chown=airflow:0 airflow/dags airflow/dags
