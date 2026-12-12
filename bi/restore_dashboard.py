@@ -1,4 +1,4 @@
-"""Recreate the two saved SQL questions in a new, already connected Metabase."""
+"""Відтворює два аналітичні запити й панель у Metabase після підключення бази даних."""
 import getpass
 import os
 from pathlib import Path
@@ -13,16 +13,16 @@ def call(method, path, **kwargs):
     return response.json()
 
 def main():
-    name = input("Metabase email: ").strip()
-    token = call("POST", "session", json={"username": name, "password": getpass.getpass()})["id"]
+    name = input("Електронна адреса для входу в Metabase: ").strip()
+    token = call("POST", "session", json={"username": name, "password": getpass.getpass("Пароль для входу в Metabase: ")})["id"]
     s.headers.update({"X-Metabase-Session": token})
     try:
         dbs = [d for d in call("GET", "database")["data"] if d["engine"] == "postgres"]
         for db in dbs:
             print(db["id"], db["name"])
-        db_id = int(input("PostgreSQL database ID: "))
+        db_id = int(input("Номер бази PostgreSQL зі списку: "))
         if db_id not in {d["id"] for d in dbs}:
-            raise ValueError("Choose a connected PostgreSQL database from the list.")
+            raise ValueError("Виберіть зі списку номер підключеної бази PostgreSQL.")
         cards = call("GET", "card")
         if isinstance(cards, dict):
             cards = cards["data"]
@@ -45,7 +45,7 @@ def main():
                 })
             result = call("POST", f"card/{saved['id']}/query", json={"parameters":[]})
             if result.get("status") != "completed":
-                raise RuntimeError(f"Question failed: {title}")
+                raise RuntimeError(f"Не вдалося виконати запит «{title}».")
             ids.append(saved["id"])
         title = "Покупки книжкової онлайн-книгарні"
         boards = call("GET", "dashboard")

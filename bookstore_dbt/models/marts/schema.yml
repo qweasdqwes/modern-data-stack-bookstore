@@ -25,7 +25,7 @@ models:
     - not_null
     - unique
 - name: fct_purchases
-  description: Одна завершена покупка однієї назви книги; quantity враховує кілька примірників.
+  description: Один рядок відповідає покупці однієї назви книги. Поле `quantity` містить кількість придбаних примірників.
   columns:
   - name: purchase_id
     description: Унікальний ідентифікатор запису.

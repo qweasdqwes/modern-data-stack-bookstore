@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: "${PGDATABASE:-bookstore_dwh}"
       POSTGRES_USER: "${PGUSER:-lab_admin}"
-      POSTGRES_PASSWORD: "${PGPASSWORD:?Set PGPASSWORD in .env}"
+      POSTGRES_PASSWORD: "${PGPASSWORD:?Укажіть пароль PGPASSWORD у файлі .env}"
     ports:
       - "${LAB_BIND:-127.0.0.1}:5432:5432"
     volumes:
@@ -33,7 +33,7 @@ services:
       PGHOST: dwh_postgres
       PGDATABASE: "${PGDATABASE:-bookstore_dwh}"
       PGUSER: "${PGUSER:-lab_admin}"
-      PGPASSWORD: "${PGPASSWORD:?Set PGPASSWORD in .env}"
+      PGPASSWORD: "${PGPASSWORD:?Укажіть пароль PGPASSWORD у файлі .env}"
       DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
     ports:
       - "${LAB_BIND:-127.0.0.1}:8080:8080"

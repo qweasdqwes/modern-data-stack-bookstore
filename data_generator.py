@@ -1,4 +1,4 @@
-"""Generate the reproducible bookstore snapshot and load its original rows."""
+"""Створює відтворюваний знімок даних книгарні й завантажує його до PostgreSQL."""
 from datetime import datetime, timedelta
 from pathlib import Path
 import os
@@ -57,7 +57,7 @@ def generate():
         temporary = dest.with_suffix(".tmp")
         df.to_parquet(temporary, index=False)
         temporary.replace(dest)
-        print(f"{name}: {len(df)}")
+        print(f"Кількість рядків у таблиці {name} — {len(df)}.")
 
 def load_data_to_dwh():
     engine = create_engine(connection_url())
@@ -71,7 +71,7 @@ def load_data_to_dwh():
                 df.head(0).to_sql(name, conn, schema="raw", if_exists="append", index=False, dtype=types)
                 conn.execute(text(f'truncate table raw."{name}"'))
                 df.to_sql(name, conn, schema="raw", if_exists="append", index=False, dtype=types, chunksize=500)
-        print("Raw snapshot committed.")
+        print("Знімок даних збережено у схемі raw.")
     finally:
         engine.dispose()
 
